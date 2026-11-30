@@ -300,6 +300,10 @@ ID3D12StateObject *RT64::Device::getD3D12RtStateObject() const {
 	return d3dRtStateObject;
 }
 
+ID3D12RootSignature *RT64::Device::getD3D12RtGlobalRootSignature() const {
+	return d3dRtGlobalRootSignature;
+}
+
 ID3D12StateObjectProperties *RT64::Device::getD3D12RtStateObjectProperties() const {
 	return d3dRtStateObjectProps;
 }
@@ -413,6 +417,14 @@ CD3DX12_RECT RT64::Device::getD3D12ScissorRect() const {
 }
 
 RT64::AllocatedResource RT64::Device::allocateResource(D3D12_HEAP_TYPE HeapType, _In_  const D3D12_RESOURCE_DESC *pDesc, D3D12_RESOURCE_STATES InitialResourceState, _In_opt_  const D3D12_CLEAR_VALUE *pOptimizedClearValue, bool committed, bool shared) {
+	// Placed resources have undefined contents. Render targets and UAV textures can be read before
+	// being fully written (e.g. temporal accumulation), so garbage in them can corrupt the image on
+	// some drivers. Committed resources without CREATE_NOT_ZEROED are guaranteed to be zero-initialized.
+	if ((HeapType == D3D12_HEAP_TYPE_DEFAULT) && (pDesc->Dimension != D3D12_RESOURCE_DIMENSION_BUFFER) &&
+		(pDesc->Flags & (D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET | D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS | D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL))) {
+		committed = true;
+	}
+
 	D3D12MA::ALLOCATION_DESC allocationDesc = {};
 	allocationDesc.HeapType = HeapType;
 	allocationDesc.ExtraHeapFlags = shared ? D3D12_HEAP_FLAG_SHARED : D3D12_HEAP_FLAG_NONE;
@@ -880,6 +892,7 @@ void RT64::Device::createRaytracingPipeline() {
 
 	// Generate the pipeline.
 	d3dRtStateObject = pipeline.Generate();
+	d3dRtGlobalRootSignature = pipeline.GetGlobalRootSignature();
 
 	RT64_LOG_PRINTF("Obtaining the object properties");
 

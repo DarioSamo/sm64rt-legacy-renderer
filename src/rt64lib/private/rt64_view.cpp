@@ -1361,8 +1361,9 @@ void RT64::View::render(float deltaTimeMs) {
 
 		// Bind pipeline and dispatch primary rays.
 		RT64_LOG_PRINTF("Dispatching primary rays");
-		d3dCommandList->SetPipelineState1(scene->getDevice()->getD3D12RtStateObject());
 		d3dCommandList->SetDescriptorHeaps(static_cast<UINT>(heaps.size()), heaps.data());
+		d3dCommandList->SetComputeRootSignature(scene->getDevice()->getD3D12RtGlobalRootSignature());
+		d3dCommandList->SetPipelineState1(scene->getDevice()->getD3D12RtStateObject());
 		d3dCommandList->DispatchRays(&desc);
 
 		// Barriers for shading buffers before dispatching secondary rays.

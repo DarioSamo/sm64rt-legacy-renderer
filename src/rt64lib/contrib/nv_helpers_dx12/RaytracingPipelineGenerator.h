@@ -122,6 +122,10 @@ public:
   /// Compiles the raytracing state object
   ID3D12StateObject* Generate();
 
+  /// Global root signature associated with the state object. It must be set on the command list
+  /// with SetComputeRootSignature before DispatchRays (required by some drivers, e.g. AMD).
+  ID3D12RootSignature* GetGlobalRootSignature() const { return m_dummyGlobalRootSignature; }
+
 private:
   /// Storage for DXIL libraries and their exported symbols
   struct Library
