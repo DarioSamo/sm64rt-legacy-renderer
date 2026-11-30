@@ -87,6 +87,7 @@ namespace RT64 {
 		ID3D12PipelineState *im3dPipelineStateTriangle;
 		ID3D12RootSignature *im3dRootSignature;
 		ID3D12StateObject *d3dRtStateObject;
+		ID3D12RootSignature *d3dRtGlobalRootSignature = nullptr;
 		ID3D12StateObjectProperties *d3dRtStateObjectProps;
 		bool d3dRtStateObjectDirty;
 		D3D12_RESOURCE_BARRIER lastCommandQueueBarrier;
@@ -124,6 +125,7 @@ namespace RT64 {
 		D3D12MA::Allocator *getD3D12Allocator() const;
 		ID3D12GraphicsCommandList4 *getD3D12CommandList() const;
 		ID3D12StateObject *getD3D12RtStateObject() const;
+		ID3D12RootSignature *getD3D12RtGlobalRootSignature() const;
 		ID3D12StateObjectProperties *getD3D12RtStateObjectProperties() const;
 		ID3D12Resource *getD3D12RenderTarget() const;
 		CD3DX12_CPU_DESCRIPTOR_HANDLE getD3D12RTV() const;

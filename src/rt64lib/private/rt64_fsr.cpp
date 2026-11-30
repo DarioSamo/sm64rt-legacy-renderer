@@ -201,7 +201,8 @@ bool RT64::FSR::isInitialized() const {
 }
 
 bool RT64::FSR::requiresNonShaderResourceInputs() const {
-    return false;
+    // FSR2 reads its inputs from compute shaders, so they must be in the NON_PIXEL_SHADER_RESOURCE state.
+    return true;
 }
 
 #endif

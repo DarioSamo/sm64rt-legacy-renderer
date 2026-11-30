@@ -1233,17 +1233,19 @@ void RT64::View::render(float deltaTimeMs) {
 				applyViewport(renderInstance.viewport);
 			}
 
+			if (j == 0) {
+				d3dCommandList->SetDescriptorHeaps(static_cast<UINT>(heaps.size()), heaps.data());
+			}
+
 			if (previousShader != renderInstance.shader) {
 				const auto &rasterGroup = renderInstance.shader->getRasterGroup();
 				d3dCommandList->SetPipelineState(rasterGroup.pipelineState);
 				d3dCommandList->SetGraphicsRootSignature(rasterGroup.rootSignature);
-				previousShader = renderInstance.shader;
-			}
 
-			if (j == 0) {
-				d3dCommandList->SetDescriptorHeaps(static_cast<UINT>(heaps.size()), heaps.data());
+				// Setting a root signature invalidates all root arguments, so the descriptor tables must be bound again.
 				d3dCommandList->SetGraphicsRootDescriptorTable(1, descriptorHeap->GetGPUDescriptorHandleForHeapStart());
 				d3dCommandList->SetGraphicsRootDescriptorTable(2, samplerHeap->GetGPUDescriptorHandleForHeapStart());
+				previousShader = renderInstance.shader;
 			}
 
 			d3dCommandList->SetGraphicsRoot32BitConstant(0, baseInstanceIndex + j, 0);
@@ -1361,8 +1363,9 @@ void RT64::View::render(float deltaTimeMs) {
 
 		// Bind pipeline and dispatch primary rays.
 		RT64_LOG_PRINTF("Dispatching primary rays");
-		d3dCommandList->SetPipelineState1(scene->getDevice()->getD3D12RtStateObject());
 		d3dCommandList->SetDescriptorHeaps(static_cast<UINT>(heaps.size()), heaps.data());
+		d3dCommandList->SetComputeRootSignature(scene->getDevice()->getD3D12RtGlobalRootSignature());
+		d3dCommandList->SetPipelineState1(scene->getDevice()->getD3D12RtStateObject());
 		d3dCommandList->DispatchRays(&desc);
 
 		// Barriers for shading buffers before dispatching secondary rays.
